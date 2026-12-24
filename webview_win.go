@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"syscall"
 	"unsafe"
@@ -103,6 +104,10 @@ func initWindow() {
 	wvCenterWindow(hwnd, 400, 640)
 	wvApplyDWMShadow(hwnd)
 	wvSetTaskbarIcon(hwnd)
+	// --tray: Windows açılışı ve sessiz güncellemede pencere göstermeden tray'de başla
+	if slices.Contains(os.Args[1:], "--tray") {
+		wvProcShowWindow.Call(hwnd, wvSwHide)
+	}
 
 	// WM_CLOSE subclass — thumbnail X ve Alt+F4 pencereyi kapatmak yerine tray'e gönderir.
 	origWndProc, _, _ = wvProcSetWindowLongPtr.Call(hwnd, wvGwlpWndProc, wndProcCallback)

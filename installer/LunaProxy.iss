@@ -49,7 +49,7 @@ Name: "{autodesktop}\{#AppName}";               Filename: "{app}\{#AppExe}"; Tas
 [Registry]
 ; Başlangıç kaydı (görev seçildiyse)
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; \
-  ValueType: string; ValueName: "{#AppName}"; ValueData: """{app}\{#AppExe}"""; \
+  ValueType: string; ValueName: "{#AppName}"; ValueData: """{app}\{#AppExe}"" --tray"; \
   Flags: uninsdeletevalue; Tasks: startupicon
 
 [Run]
@@ -57,7 +57,7 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; \
 Filename: "{app}\{#AppExe}"; Description: "{#AppName}'i şimdi başlat"; \
   Flags: nowait postinstall skipifsilent runascurrentuser
 ; Sessiz kurulum (auto-update): her zaman çalıştır, postinstall atlansın
-Filename: "{app}\{#AppExe}"; Flags: nowait runascurrentuser; Check: WizardSilent
+Filename: "{app}\{#AppExe}"; Parameters: "--tray"; Flags: nowait runascurrentuser; Check: WizardSilent
 
 [UninstallRun]
 Filename: "taskkill"; Parameters: "/f /im {#AppExe}"; Flags: runhidden; RunOnceId: "KillApp"

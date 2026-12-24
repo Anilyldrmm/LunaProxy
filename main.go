@@ -385,7 +385,8 @@ func relaunchElevated() bool {
 	}
 	verb, _ := windows.UTF16PtrFromString("runas")
 	file, _ := windows.UTF16PtrFromString(exe)
-	return windows.ShellExecute(0, verb, file, nil, nil, windows.SW_SHOWNORMAL) == nil
+	args, _ := windows.UTF16PtrFromString(strings.Join(os.Args[1:], " ")) // --tray yükseltmede kaybolmasın
+	return windows.ShellExecute(0, verb, file, args, nil, windows.SW_SHOWNORMAL) == nil
 }
 
 func runKeyHasApp() bool {
@@ -414,7 +415,7 @@ func setStartup(on bool) {
 	pf, _ := windows.KnownFolderPath(windows.FOLDERID_ProgramFiles, 0)
 	if !underDir(exe, pf) {
 		if k, err := openRunKey(true); err == nil {
-			k.SetStringValue(appName, exe)
+			k.SetStringValue(appName, `"`+exe+`" --tray`)
 			k.Close()
 		}
 		logInfo("Windows başlangıcına eklendi (Program Files dışı: yetkisiz başlar)")
@@ -422,14 +423,14 @@ func setStartup(on bool) {
 	}
 	// Varsayılan görev ayarları 72 saatte süreci öldürür ve pilde başlatmaz; ikisi de kapatılır.
 	ps := fmt.Sprintf(`Register-ScheduledTask -TaskName '%s' -Force -RunLevel Highest -User "$env:USERDOMAIN\$env:USERNAME" `+
-		`-Action (New-ScheduledTaskAction -Execute '%s') `+
+		`-Action (New-ScheduledTaskAction -Execute '%s' -Argument '--tray') `+
 		`-Trigger (New-ScheduledTaskTrigger -AtLogOn -User "$env:USERDOMAIN\$env:USERNAME") `+
 		`-Settings (New-ScheduledTaskSettingsSet -ExecutionTimeLimit 0 -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries) | Out-Null`,
 		appName, strings.ReplaceAll(exe, "'", "''"))
 	if out, err := hiddenOutput("powershell", "-NoProfile", "-NonInteractive", "-Command", ps); err != nil {
 		logWarn("Başlangıç görevi oluşturulamadı, Run anahtarı kullanılıyor: " + strings.TrimSpace(out) + " " + err.Error())
 		if k, err := openRunKey(true); err == nil {
-			k.SetStringValue(appName, exe)
+			k.SetStringValue(appName, `"`+exe+`" --tray`)
 			k.Close()
 		}
 	}
